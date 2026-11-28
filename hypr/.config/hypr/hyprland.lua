@@ -111,6 +111,13 @@ hl.config({
 
     animations = { enabled = true },
 
+    -- Chromium/Electron (Brave, VS Code) tag fullscreen surfaces as HDR via the
+    -- color-management protocol; auto-HDR then modesets the Xiaomi panels into
+    -- HDR on fullscreen and they go black. Stay in SDR.
+    render = {
+        cm_auto_hdr = 0,
+    },
+
     dwindle = {
         -- replaces autotile.py: splits follow window aspect ratio
         preserve_split = false,
@@ -212,6 +219,24 @@ hl.on("window.open", function(w)
     hl.timer(tile, { timeout = 1500, type = "oneshot" })
 end)
 
+-- flameshot draws one overlay window across both monitors (HDMI-A-1 is at 0x0).
+-- Hyprland would otherwise tile it onto one screen, animate it in, and dim it
+-- via inactive_opacity, so pin it raw at the top-left of the layout.
+hl.window_rule({
+    name      = "flameshot-overlay",
+    match     = { class = "^(flameshot)$", title = "^(flameshot)$" },
+    float     = true,
+    pin       = true,
+    move      = "0 0",
+    no_anim   = true,
+    border_size = 0,
+    no_shadow = true,
+    no_blur   = true,
+    rounding  = 0,
+    opaque    = true,
+    suppress_event = "fullscreen maximize",
+})
+
 -- ---------- Layer rules ----------
 hl.layer_rule({
     name  = "blur-waybar",
@@ -255,7 +280,8 @@ hl.layer_rule({
 -- --- i3 shortcuts block ---
 hl.bind(mod .. " + V",      hl.dsp.exec_cmd(scripts .. "/clipboard.sh"))  -- was: clipmenu
 hl.bind(mod .. " + period", hl.dsp.exec_cmd(scripts .. "/emoji.sh"))      -- was: rofi -show emoji
-hl.bind(mod .. " + S",      hl.dsp.exec_cmd(scripts .. "/screenshot.sh")) -- was: flameshot gui
+hl.bind(mod .. " + S",         hl.dsp.exec_cmd("flameshot gui"))
+hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh")) -- old grim/slurp/swappy flow, as a fallback
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("hyprlock"))                  -- was: i3lock -c 000000
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(scripts .. "/calc.sh"))       -- was: rofi -show calc
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(scripts .. "/power.sh"))
@@ -274,7 +300,29 @@ hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 hl.bind(mod .. " + Q",      hl.dsp.window.close())
 hl.bind(mod .. " + D",      hl.dsp.exec_cmd(menu))
 hl.bind(mod .. " + F",      hl.dsp.window.fullscreen())
-hl.bind(mod .. " + N",      hl.dsp.window.float({ action = "toggle" }))
+-- SUPER+N: a window in the scratchpad comes back tiled onto the workspace
+-- under it; any other window just flips between tiled and floating
+-- (global so it can be poked with `hyprctl eval 'float_or_unscratch()'`)
+function float_or_unscratch()
+    local w = hl.get_active_window()
+    if not w then return end
+    local ws  = w.workspace
+    local mon = w.monitor
+    if ws and ws.special and mon and mon.active_workspace then
+        hl.dispatch(hl.dsp.window.move({ workspace = mon.active_workspace.id, window = w }))
+        if w.floating then
+            hl.dispatch(hl.dsp.window.float({ action = "disable", window = w }))
+        end
+        -- scratchpad still has other windows: hide it so the returned one is visible
+        if hl.get_active_special_workspace(mon) then
+            hl.dispatch(hl.dsp.workspace.toggle_special("scratch"))
+        end
+        hl.dispatch(hl.dsp.focus({ window = w }))
+    else
+        hl.dispatch(hl.dsp.window.float({ action = "toggle", window = w }))
+    end
+end
+hl.bind(mod .. " + N", float_or_unscratch)
 
 -- --- focus (hjkl + arrows) ---
 local dirs = { H = "left", J = "down", K = "up", L = "right",

@@ -188,3 +188,4 @@ fi
 # ---------- local overrides ----------
 # anything machine-specific goes here, untracked
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
+export PATH="$PATH:$HOME/.local/share/gem/ruby/3.4.0/bin"
