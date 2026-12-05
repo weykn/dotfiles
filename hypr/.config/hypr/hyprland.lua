@@ -237,6 +237,28 @@ hl.window_rule({
     suppress_event = "fullscreen maximize",
 })
 
+-- The overlay (patched flameshot, ~/builds/flameshot-span) is 5120x1440 and
+-- grows after mapping, which re-centres it half off-screen; snap it back.
+-- Opening it also warps the pointer to the window's centre, so put the pointer
+-- back where flameshot_gui() (SUPER+S) found it.
+flameshot_cursor = nil
+function flameshot_gui()
+    flameshot_cursor = hl.get_cursor_pos()
+    hl.dispatch(hl.dsp.exec_cmd("flameshot gui"))
+end
+hl.on("window.open", function(w)
+    if not w or w.class ~= "flameshot" or w.title ~= "flameshot" then return end
+    local pos = flameshot_cursor
+    flameshot_cursor = nil
+    local function snap()
+        hl.dispatch(hl.dsp.window.move({ x = 0, y = 0, window = w }))
+        if pos then hl.dispatch(hl.dsp.cursor.move({ x = pos.x, y = pos.y })) end
+    end
+    snap()
+    hl.timer(snap, { timeout = 50, type = "oneshot" })
+    hl.timer(snap, { timeout = 200, type = "oneshot" })
+end)
+
 -- ---------- Layer rules ----------
 hl.layer_rule({
     name  = "blur-waybar",
@@ -280,13 +302,14 @@ hl.layer_rule({
 -- --- i3 shortcuts block ---
 hl.bind(mod .. " + V",      hl.dsp.exec_cmd(scripts .. "/clipboard.sh"))  -- was: clipmenu
 hl.bind(mod .. " + period", hl.dsp.exec_cmd(scripts .. "/emoji.sh"))      -- was: rofi -show emoji
-hl.bind(mod .. " + S",         hl.dsp.exec_cmd("flameshot gui"))
+hl.bind(mod .. " + S",         flameshot_gui)
 hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh")) -- old grim/slurp/swappy flow, as a fallback
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("hyprlock"))                  -- was: i3lock -c 000000
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(scripts .. "/calc.sh"))       -- was: rofi -show calc
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(scripts .. "/power.sh"))
 hl.bind(mod .. " + G",      hl.dsp.exec_cmd(scripts .. "/game-runner"))  -- Steam game picker
 hl.bind(mod .. " + T",      hl.dsp.exec_cmd("dolphin"))                  -- file manager
+hl.bind(mod .. " + W",      hl.dsp.exec_cmd(scripts .. "/window.sh"))    -- window switcher (was: rofi -show window)
 
 -- scratchpad
 hl.bind(mod .. " + minus", hl.dsp.window.move({ workspace = "special:scratch", follow = false }))
