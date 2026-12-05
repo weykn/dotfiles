@@ -219,46 +219,6 @@ hl.on("window.open", function(w)
     hl.timer(tile, { timeout = 1500, type = "oneshot" })
 end)
 
--- flameshot draws one overlay window across both monitors (HDMI-A-1 is at 0x0).
--- Hyprland would otherwise tile it onto one screen, animate it in, and dim it
--- via inactive_opacity, so pin it raw at the top-left of the layout.
-hl.window_rule({
-    name      = "flameshot-overlay",
-    match     = { class = "^(flameshot)$", title = "^(flameshot)$" },
-    float     = true,
-    pin       = true,
-    move      = "0 0",
-    no_anim   = true,
-    border_size = 0,
-    no_shadow = true,
-    no_blur   = true,
-    rounding  = 0,
-    opaque    = true,
-    suppress_event = "fullscreen maximize",
-})
-
--- The overlay (patched flameshot, ~/builds/flameshot-span) is 5120x1440 and
--- grows after mapping, which re-centres it half off-screen; snap it back.
--- Opening it also warps the pointer to the window's centre, so put the pointer
--- back where flameshot_gui() (SUPER+S) found it.
-flameshot_cursor = nil
-function flameshot_gui()
-    flameshot_cursor = hl.get_cursor_pos()
-    hl.dispatch(hl.dsp.exec_cmd("flameshot gui"))
-end
-hl.on("window.open", function(w)
-    if not w or w.class ~= "flameshot" or w.title ~= "flameshot" then return end
-    local pos = flameshot_cursor
-    flameshot_cursor = nil
-    local function snap()
-        hl.dispatch(hl.dsp.window.move({ x = 0, y = 0, window = w }))
-        if pos then hl.dispatch(hl.dsp.cursor.move({ x = pos.x, y = pos.y })) end
-    end
-    snap()
-    hl.timer(snap, { timeout = 50, type = "oneshot" })
-    hl.timer(snap, { timeout = 200, type = "oneshot" })
-end)
-
 -- ---------- Layer rules ----------
 hl.layer_rule({
     name  = "blur-waybar",
@@ -302,8 +262,7 @@ hl.layer_rule({
 -- --- i3 shortcuts block ---
 hl.bind(mod .. " + V",      hl.dsp.exec_cmd(scripts .. "/clipboard.sh"))  -- was: clipmenu
 hl.bind(mod .. " + period", hl.dsp.exec_cmd(scripts .. "/emoji.sh"))      -- was: rofi -show emoji
-hl.bind(mod .. " + S",         flameshot_gui)
-hl.bind(mod .. " + SHIFT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh")) -- old grim/slurp/swappy flow, as a fallback
+hl.bind(mod .. " + S",         hl.dsp.exec_cmd(scripts .. "/screenshot.sh")) -- freeze, drag a box, copy+save
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("hyprlock"))                  -- was: i3lock -c 000000
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(scripts .. "/calc.sh"))       -- was: rofi -show calc
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(scripts .. "/power.sh"))

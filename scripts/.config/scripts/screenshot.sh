@@ -28,6 +28,17 @@ makoctl mode -a screenshot-freeze >/dev/null 2>&1
 geom=$(slurp -b 1b1e22cc -c 6ea8deff -s 6ea8de22 -w 2 9>&-) || exit 0
 grim -g "$geom" "$tmp" || exit 1
 
-unfreeze # swappy has to open on the live screen, not under the freeze
+unfreeze
 flock -u 9
-swappy -f "$tmp"
+
+# Copy + save straight away, no window popping up over a game. The
+# notification's action opens it in swappy for drawing/annotating.
+out="$HOME/Pictures/Screenshots/$(date +%F_%H-%M-%S).png"
+mv "$tmp" "$out"
+wl-copy --type image/png < "$out"
+(
+    act=$(notify-send -a screenshot -i "$out" -A edit=Edit \
+        "Screenshot copied" "${out/#$HOME/\~}")
+    [ "$act" = edit ] && swappy -f "$out"
+) 9>&- >/dev/null 2>&1 &
+disown
