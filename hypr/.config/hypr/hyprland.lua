@@ -12,11 +12,16 @@ local menu     = "fuzzel"
 -- stowed from the `scripts` package is bound by absolute path.
 local scripts  = os.getenv("HOME") .. "/.config/scripts"
 
--- ---------- Blue palette ----------
+-- ---------- Aurora palette ----------
+-- Shared by waybar, fuzzel, rofi, mako, hyprlock and foot: near-black navy
+-- glass with a cyan -> blue -> mint gradient as the signature accent.
 local c = {
     accent    = "rgba(6ea8deff)",
     accent2   = "rgba(8fd0e8ff)",
     unfocused = "rgba(3a3c44ff)",
+    -- border gradient: Hyprland's default cyan -> mint fade, run through our blue
+    cyan      = "rgba(33ccffee)",
+    mint      = "rgba(00ff99ee)",
 }
 
 -- ---------- Monitors ----------
@@ -77,12 +82,12 @@ end)
 -- ---------- Look & feel ----------
 hl.config({
     general = {
-        gaps_in     = 4,
-        gaps_out    = 8,
+        gaps_in     = 6,
+        gaps_out    = 14,
         border_size = 2,
         col = {
-            active_border   = { colors = { c.accent, c.accent2 }, angle = 45 },
-            inactive_border = c.unfocused,
+            active_border   = { colors = { c.cyan, c.accent, c.mint }, angle = 45 },
+            inactive_border = "rgba(59595988)",
         },
         resize_on_border = true,
         allow_tearing    = true,  -- only windows with the "immediate" rule tear
@@ -90,22 +95,33 @@ hl.config({
     },
 
     decoration = {
-        rounding         = 8,
+        rounding         = 12,
+        rounding_power   = 2.5,  -- squircle-ish corners
         active_opacity   = 1.0,
-        inactive_opacity = 0.97,
+        inactive_opacity = 0.93,
+        -- unfocused windows sink back a little: keeps the eye on the focused one
+        dim_inactive     = true,
+        dim_strength     = 0.12,
         blur = {
             enabled           = true,
-            size              = 6,
+            size              = 8,
             passes            = 3,
             new_optimizations = true,
             ignore_opacity    = true,
             xray              = false,
+            noise             = 0.02,   -- a little grain on the glass
+            contrast          = 1.0,
+            brightness        = 0.85,
+            vibrancy          = 0.3,    -- lets the aurora colors bleed through
+            popups            = true,
         },
         shadow = {
-            enabled      = true,
-            range        = 18,
-            render_power = 3,
-            color        = 0x66000000,
+            enabled        = true,
+            range          = 30,
+            render_power   = 3,
+            offset         = "0 6",
+            color          = 0xaa02040a,
+            color_inactive = 0x5502040a,
         },
     },
 
@@ -141,12 +157,20 @@ hl.config({
 -- ---------- Animations ----------
 hl.curve("smooth", { type = "bezier", points = { { 0.05, 0.9 }, { 0.1, 1.0 } } })
 hl.curve("snap",   { type = "bezier", points = { { 0.2,  1.0 }, { 0.2, 1.0 } } })
+hl.curve("linear", { type = "bezier", points = { { 0,    0   }, { 1,   1   } } })
+-- default config's spring: windows pop in with a little bounce
+hl.curve("easy",   { type = "spring", mass = 1, stiffness = 238.1191, damping = 24.21279333 })
 
-hl.animation({ leaf = "windows",          enabled = true, speed = 4, bezier = "smooth", style = "popin 90%" })
-hl.animation({ leaf = "windowsOut",       enabled = true, speed = 4, bezier = "smooth", style = "popin 90%" })
-hl.animation({ leaf = "border",           enabled = true, speed = 8, bezier = "smooth" })
+hl.animation({ leaf = "windows",          enabled = true, speed = 4.79, spring = "easy", style = "popin 87%" })
+hl.animation({ leaf = "windowsOut",       enabled = true, speed = 4,    bezier = "smooth", style = "popin 90%" })
+hl.animation({ leaf = "border",           enabled = true, speed = 8,    bezier = "smooth" })
+-- the gradient slowly rotates around the focused window (speed = 1 full turn per ~10s)
+hl.animation({ leaf = "borderangle",      enabled = true, speed = 100,  bezier = "linear", style = "loop" })
 hl.animation({ leaf = "fade",             enabled = true, speed = 4, bezier = "smooth" })
-hl.animation({ leaf = "workspaces",       enabled = true, speed = 4, bezier = "snap", style = "slide" })
+-- menus/notifications: fade in while growing from 90%
+hl.animation({ leaf = "layersIn",         enabled = true, speed = 3,   bezier = "smooth", style = "popin 90%" })
+hl.animation({ leaf = "layersOut",        enabled = true, speed = 2,   bezier = "smooth", style = "fade" })
+hl.animation({ leaf = "workspaces",       enabled = true, speed = 4.5, bezier = "smooth", style = "slidefade 15%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "snap", style = "slidevert" })
 
 -- ---------- Window rules ----------
@@ -229,6 +253,13 @@ hl.layer_rule({
 })
 
 hl.layer_rule({
+    name         = "blur-rofi",
+    match        = { namespace = "rofi" },
+    blur         = true,
+    ignore_alpha = 0.35,
+})
+
+hl.layer_rule({
     name         = "blur-launcher",
     match        = { namespace = "launcher" },
     blur         = true,
@@ -301,7 +332,19 @@ function float_or_unscratch()
         end
         hl.dispatch(hl.dsp.focus({ window = w }))
     else
+        local was_floating = w.floating
         hl.dispatch(hl.dsp.window.float({ action = "toggle", window = w }))
+        -- tiled -> floating: don't keep the tile's (often full-screen) size,
+        -- shrink to a comfortable 60% x 65% of the monitor and center it
+        if not was_floating and mon then
+            local s = mon.scale or 1
+            hl.dispatch(hl.dsp.window.resize({
+                x = math.floor(mon.width / s * 0.60),
+                y = math.floor(mon.height / s * 0.65),
+                window = w,
+            }))
+            hl.dispatch(hl.dsp.window.center({ window = w }))
+        end
     end
 end
 hl.bind(mod .. " + N", float_or_unscratch)

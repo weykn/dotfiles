@@ -1,120 +1,93 @@
+// fastfetch — compact, "aurora" colors (cyan -> blue -> mint -> violet, like
+// the window border). Same info as before in ~15 lines instead of ~23.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
-  "logo": { 
-  	"source":"$HOME/.config/fastfetch/logo.txt",
-	"padding": {
-		"top": 3,
-		"left": 1
-	}
+  "logo": {
+    "type": "builtin",
+    "source": "arch_small",
+    "color": { "1": "#33ccff", "2": "#33ccff" },
+    "padding": { "top": 1, "left": 1, "right": 3 }
   },
   "display": {
-    "separator": " : "
+    "separator": "  ",
+    "key": { "width": 5 }
   },
   "modules": [
-    "break",
     {
       "type": "title",
-      "key": "  ",
-      "format": "{6} {7} {8}"
+      "format": "{#1;38;2;51;204;255}{6}{#0}{#38;2;127;139;160}@{#1;38;2;0;255;153}{8}"
     },
     {
-      "type": "custom",
-      "format": "┌──────────────────────────────────────────┐"
-    },
-    {
-      "type": "os",
-      "key": "  󰣇 OS      ",
-      "format": "{2}",
-      "keyColor": "#d0546e"
-    },
-    {
-      "type": "kernel",
-      "key": "   Kernel  ",
-      "format": "{2}",
-      "keyColor": "#d8746c"
+      "type": "command",
+      "key": " 󰣇",
+      "keyColor": "#33ccff",
+      "text": ". /etc/os-release; echo \"$NAME · $(uname -r)\""
     },
     {
       "type": "packages",
-      "key": "  󰏗 Packages",
-      "keyColor": "#de9570"
+      "key": " 󰏗",
+      "keyColor": "#3fbff7"
     },
     {
       "type": "display",
-      "key": "  󰍹 Display ",
-      "format": "{1}x{2} @ {3}Hz",
-      "keyColor": "#dfb681"
-    },
-    {
-      "type": "terminal",
-      "key": "   Terminal",
-      "keyColor": "#d0c688"
-    },
-    {
-      "type": "terminalfont",
-      "key": "   Font    ",
-      "keyColor": "#b9cd8a"
-    },
-    {
-      "type": "shell",
-      "key": "   Shell   ",
-      "keyColor": "#9dc88a"
+      "key": " 󰍹",
+      "keyColor": "#4cb3ef",
+      "compactType": "original-with-refresh-rate"
     },
     {
       "type": "wm",
-      "key": "  󱗃 WM      ",
+      "key": " 󱗃",
       "format": "{2}",
-      "keyColor": "#89c695"
+      "keyColor": "#5aa9e6"
+    },
+    {
+      "type": "shell",
+      "key": " \ue795",
+      "keyColor": "#6ea8de"
+    },
+    {
+      "type": "terminal",
+      "key": " \uf489",
+      "keyColor": "#5cb8d6"
+    },
+    {
+      "type": "terminalfont",
+      "key": " \uf031",
+      "keyColor": "#4ac8c8"
     },
     {
       "type": "cpu",
       "format": "{1}",
-      "key": "   CPU     ",
-      "keyColor": "#81cdb5"
+      "key": " \uf4bc",
+      "keyColor": "#33d9b4"
     },
     {
       "type": "gpu",
       "format": "{2}",
-      "key": "  󰊴 GPU     ",
-      "keyColor": "#85cfd0"
+      "key": " 󰊴",
+      "keyColor": "#1ae6a3"
     },
     {
       "type": "memory",
-      "key": "  󰘚 Memory  ",
-      "keyColor": "#8fd0e8"
+      "key": " 󰘚",
+      "keyColor": "#00ff99"
     },
     {
       "type": "disk",
-      "key": "  󰋊 Disk    ",
-      "format": "{1} / {2} ({3})",
-      "keyColor": "#7bb8e2"
+      "key": " 󰋊",
+      "format": "{1} / {2} ({3})  {9}",
+      "keyColor": "#5ef2c0"
     },
     {
       "type": "localip",
-      "key": "   IP      ",
-      "keyColor": "#75a5dd"
+      "key": " \uf0ac",
+      "keyColor": "#7fd4dc"
     },
     {
       "type": "command",
-      "key": "  󱦟 OS Age  ",
-      "keyColor": "#889ed9",
-      "text": "birth_install=$(stat -c %W /); current=$(date +%s); time_progression=$((current - birth_install)); days_difference=$((time_progression / 86400)); echo $days_difference days"
-    },
-    {
-      "type": "uptime",
-      "key": "  󱫐 Uptime  ",
-      "keyColor": "#9996d5"
-    },
-    {
-      "type": "battery",
-      "key": "  \uf240 Battery ",
-      "format": "{4} {5}",
-      "id": "BAT0",
-      "keyColor": "#a98fd0"
-    },
-    {
-      "type": "custom",
-      "format": "└──────────────────────────────────────────┘"
-    },
-    "break"
+      "key": " 󱫐",
+      "keyColor": "#9d88ff",
+      "text": "up=$(cut -d. -f1 /proc/uptime); age=$(( ($(date +%s) - $(stat -c %W /)) / 86400 )); h=$((up/3600)); m=$((up%3600/60)); if [ $h -gt 0 ]; then u=\"${h}h ${m}m\"; else u=\"${m} mins\"; fi; echo \"up $u · installed $age days ago\""
+    }
   ]
 }

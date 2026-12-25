@@ -1,4 +1,4 @@
-// Waybar — floating "islands" layout, blue.
+// Waybar — floating "islands" layout, aurora glass (see style.css).
 // Spacing rule: the bar itself adds no gaps ("spacing": 0); every gap comes
 // from CSS margins so left, center and right sections stay symmetric.
 {
@@ -34,7 +34,7 @@
         "calendar": {
             "mode": "month",
             "format": {
-                "today": "<span color='#6ea8de'><b>{}</b></span>"
+                "today": "<span color='#33ccff'><b>{}</b></span>"
             }
         }
     },

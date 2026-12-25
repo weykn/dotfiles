@@ -1,12 +1,13 @@
 /* rofi calc (SUPER+C) — styled to match the fuzzel launcher (SUPER+D).
-   palette: bg #1b1e22 · accent #6ea8de · fg #e8eef7 · dim #8f9aa8 */
+   aurora palette: glass #0a0e16 · cyan #33ccff · mint #5ef2c0 · fg #e6edf7 */
 
 * {
-    bg:        #1b1e22f0;
-    fg:        #e8eef7ff;
-    fg-dim:    #8f9aa8ff;
-    accent:    #6ea8deff;
-    on-accent: #12161bff;
+    bg:        #0a0e16d9;
+    fg:        #e6edf7ff;
+    fg-dim:    #5d6a80ff;
+    accent:    #33ccffff;
+    edge:      #33ccff99;
+    on-accent: #061018ff;
 
     background-color: transparent;
     text-color:       @fg;
@@ -16,17 +17,17 @@
     spacing: 0;
 }
 
-/* same 2px accent border, 14px radius, 22px/18px padding and
-   ~525px width as the fuzzel launcher */
+/* same 1px accent border, 16px radius, 26px/22px padding and
+   ~505px width as the fuzzel launcher */
 window {
     transparency:     "real";
     location:         center;
-    width:            525px;
-    border:           2px;
-    border-color:     @accent;
-    border-radius:    14px;
+    width:            505px;
+    border:           1px;
+    border-color:     @edge;
+    border-radius:    16px;
     background-color: @bg;
-    padding:          18px 22px;
+    padding:          22px 26px;
     children:         [ mainbox ];
 }
 
@@ -57,7 +58,7 @@ entry {
 
 /* the result row — mirrors fuzzel's selected entry */
 message {
-    background-color: @accent;
+    background-image: linear-gradient(to right, #33ccff, #6ea8de, #00ff99);
     border-radius:    10px;
 }
 

@@ -1,4 +1,8 @@
-/* Waybar — floating islands, blue palette
+/* Waybar — "aurora" glass islands
+ *
+ * Palette (shared with hyprland.lua, fuzzel, rofi, mako, hyprlock, foot):
+ *   glass  #0a0e16 @ 62%   text #e6edf7   dim #7f8ba0
+ *   cyan   #33ccff   blue #6ea8de   mint #00ff99   violet #7a5cff   red #ff5c7a
  *
  * Layout system (keep these three numbers consistent):
  *   island gap    = 4px margin on every side of every island  -> 8px between
@@ -6,13 +10,16 @@
  *   chip inset    = 4px top/bottom inside an island           -> 22px tall
  */
 
-@define-color island   rgba(27, 30, 34, 0.86);
-@define-color edge     rgba(110, 168, 222, 0.22);
-@define-color fg       #e8eef7;
-@define-color fg_dim   #8f9aa8;
-@define-color accent   #6ea8de;
-@define-color accent2  #8fd0e8;
-@define-color urgent   #d0546e;
+@define-color glass    rgba(10, 14, 22, 0.62);
+@define-color edge     rgba(255, 255, 255, 0.07);
+@define-color fg       #e6edf7;
+@define-color fg_dim   #7f8ba0;
+@define-color cyan     #33ccff;
+@define-color blue     #6ea8de;
+@define-color mint     #00ff99;
+@define-color softmint #5ef2c0;
+@define-color violet   #9d88ff;
+@define-color urgent   #ff5c7a;
 
 * {
     font-family: "JetBrainsMono Nerd Font", monospace;
@@ -34,20 +41,21 @@ window#waybar {
 window#waybar.hidden { opacity: 0.2; }
 
 /* ---------- shared island shape ----------
- * One rule sets the gap for every island, so left/center/right stay symmetric.
- * Text islands get roomy side padding; islands that hold chips get 4px and let
- * the chips supply their own padding. */
+ * Glass: translucent fill (Hyprland blurs behind it), a hairline edge, a
+ * faint top highlight like light catching the rim, and a soft drop shadow. */
 #workspaces,
 #window,
 #clock,
 #stats,
 #system,
 #tray {
-    background: @island;
+    background: @glass;
     border: 1px solid @edge;
-    border-radius: 10px;
+    border-radius: 12px;
     margin: 3px 4px;
     padding: 0 4px;
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.05),
+                0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 /* ---------- chips inside islands ----------
@@ -57,16 +65,17 @@ window#waybar.hidden { opacity: 0.2; }
 #pulseaudio, #network, #language {
     background: transparent;
     color: @fg;
-    border-radius: 7px;
+    border-radius: 8px;
     padding: 0 9px;
     margin: 4px 2px;
-    transition: background 150ms ease, color 150ms ease;
+    transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
 }
 
 #workspaces button:hover,
 #cpu:hover, #temperature:hover, #memory:hover, #disk:hover,
 #pulseaudio:hover, #network:hover, #language:hover {
-    background: rgba(110, 168, 222, 0.14);
+    background: rgba(51, 204, 255, 0.10);
+    box-shadow: inset 0 0 0 1px rgba(51, 204, 255, 0.18);
 }
 
 /* group boxes must not add a second layer of padding on top of the chips */
@@ -85,15 +94,18 @@ window#waybar.hidden { opacity: 0.2; }
     padding: 0 4px;
 }
 
+/* the active workspace wears the border gradient, with a glow under it */
 #workspaces button.active {
-    background: @accent;
-    color: #12161b;
+    background: linear-gradient(120deg, @cyan, @blue 55%, @mint);
+    color: #061018;
+    box-shadow: 0 0 10px rgba(51, 204, 255, 0.45);
     /* deliberately NOT bold: a weight change would resize the button */
 }
 
 #workspaces button.urgent {
     background: @urgent;
     color: #ffffff;
+    box-shadow: 0 0 10px rgba(255, 92, 122, 0.5);
 }
 
 /* ---------- window title ---------- */
@@ -108,29 +120,36 @@ window#waybar.hidden { opacity: 0.2; }
 window#waybar.empty #window {
     background: transparent;
     border-color: transparent;
+    box-shadow: none;
     padding: 0;
     margin: 0;
 }
 
-/* ---------- clock ---------- */
+/* ---------- clock: the centrepiece ---------- */
 #clock {
-    color: @accent2;
+    color: @fg;
     font-weight: 700;
-    padding: 0 14px;
+    letter-spacing: 1px;
+    padding: 0 16px;
+    border-color: rgba(51, 204, 255, 0.28);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.06),
+                0 0 14px rgba(51, 204, 255, 0.18),
+                0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-/* ---------- per-module accents ---------- */
-#cpu         { color: @accent; }
-#memory      { color: @accent2; }
+/* ---------- per-module accents: walk the gradient left to right ---------- */
+#cpu         { color: @cyan; }
+#temperature { color: @blue; }
+#memory      { color: @softmint; }
 #disk        { color: @fg_dim; }
-#temperature { color: @fg; }
-#language    { color: @accent; }
-#pulseaudio  { color: @accent2; }
-#network     { color: @accent; }
+#pulseaudio  { color: @cyan; }
+#network     { color: @blue; }
+#language    { color: @softmint; }
 
 #temperature.critical {
     color: #ffffff;
     background: @urgent;
+    box-shadow: 0 0 10px rgba(255, 92, 122, 0.5);
 }
 
 #pulseaudio.muted     { color: @fg_dim; }
@@ -146,9 +165,9 @@ window#waybar.empty #window {
 
 /* ---------- tooltips ---------- */
 tooltip {
-    background: rgba(20, 23, 27, 0.97);
-    border: 1px solid @edge;
-    border-radius: 10px;
+    background: rgba(8, 11, 18, 0.94);
+    border: 1px solid rgba(51, 204, 255, 0.25);
+    border-radius: 12px;
 }
 
 tooltip label {

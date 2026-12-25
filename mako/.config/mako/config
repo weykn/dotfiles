@@ -1,13 +1,14 @@
-# mako — notifications, blue theme (replaces dunst/notify on X11)
+# mako — notifications, "aurora" glass (Hyprland blurs behind it)
 font=JetBrainsMono Nerd Font 11
-background-color=#1b1e22e6
-text-color=#f0f4fa
-border-color=#6ea8de
-progress-color=over #3b5a7a
-border-size=2
-border-radius=10
-padding=12
-margin=10
+background-color=#0a0e16d9
+text-color=#e6edf7
+border-color=#33ccff99
+progress-color=over #1a3b52
+border-size=1
+border-radius=14
+padding=14,16
+margin=14
+outer-margin=8
 width=360
 height=140
 default-timeout=5000
@@ -19,11 +20,11 @@ markup=1
 actions=1
 
 [urgency=low]
-border-color=#5d6b7a
+border-color=#ffffff1f
 default-timeout=3000
 
 [urgency=critical]
-border-color=#d0546e
+border-color=#ff5c7a
 default-timeout=0
 
 # set by scripts/screenshot.sh while the screen is frozen
