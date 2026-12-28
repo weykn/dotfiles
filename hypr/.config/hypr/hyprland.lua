@@ -297,7 +297,6 @@ hl.bind(mod .. " + S",         hl.dsp.exec_cmd(scripts .. "/screenshot.sh")) -- 
 hl.bind(mod .. " + E",      hl.dsp.exec_cmd("hyprlock"))                  -- was: i3lock -c 000000
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd(scripts .. "/calc.sh"))       -- was: rofi -show calc
 hl.bind(mod .. " + P",      hl.dsp.exec_cmd(scripts .. "/power.sh"))
-hl.bind(mod .. " + G",      hl.dsp.exec_cmd(scripts .. "/game-runner"))  -- Steam game picker
 hl.bind(mod .. " + T",      hl.dsp.exec_cmd("dolphin"))                  -- file manager
 hl.bind(mod .. " + W",      hl.dsp.exec_cmd(scripts .. "/window.sh"))    -- window switcher (was: rofi -show window)
 
